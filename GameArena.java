@@ -131,6 +131,8 @@ public class GameArena extends JPanel implements Runnable, KeyListener, MouseLis
 
 		if (frame != null)
 			frame.addKeyListener(this);
+			frame.setFocusable(true);
+			frame.requestFocusInWindow();
 	}
 
 	public void run() {
@@ -549,6 +551,7 @@ public class GameArena extends JPanel implements Runnable, KeyListener, MouseLis
 		if (isAsciiAZ(code))
 			alphasPressed[code-asciiAZOffset] = yn;
 	}
+	
 
 	public void keyReleased(KeyEvent e){
 		keyAction(e,false);
@@ -557,8 +560,8 @@ public class GameArena extends JPanel implements Runnable, KeyListener, MouseLis
 
  	public void keyTyped(KeyEvent e)
 	{
-	}
 
+	}
 
 	public void mousePressed(MouseEvent e)
 	{
