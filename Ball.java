@@ -239,13 +239,4 @@ public class Ball
 		}
 		return result;
 	}
-
-	// public double[] puckReflect (Ball puck, double x, double y, double x_dir, double y_dir, boolean wall) {
-    //     double[] list = {};
-	// 	if (collides(puck)) {
-	// 		list = deflect(getXPosition(), puck.getXPosition(), getYPosition(), puck.getYPosition());
-	// 	}
-	// 	return list;
-    // }
-
 }
