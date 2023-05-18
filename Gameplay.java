@@ -3,57 +3,39 @@ import java.security.spec.ECGenParameterSpec;
 
 public class Gameplay
 {
-    
-    public static void makeArena(GameArena arena) {
-        //creating the arena with borders
-        Rectangle border = new Rectangle(200, 150, 1200, 600, "BLUE");
-        Rectangle whiteArea = new Rectangle(220, 170, 1160, 560, "WHITE");
-        Line middleLine = new Line(799, 170, 799, 730, 2, "BLUE");
-        Ball outline = new Ball(800, 450, 150, "BLUE");
-        Ball inside = new Ball(800, 450, 148, "WHITE");
-        arena.addRectangle(border);
-        arena.addRectangle(whiteArea);
-        arena.addLine(middleLine);
-        arena.addBall(outline);
-        arena.addBall(inside);
-        
 
+    // //determines whether the player is in the arena, returns true if that's the case
+    // public static boolean isInArena(String objType, Ball ball) {
+    //     int xstart = 270;
+    //     int p1xend = 750;
+    //     int p2xstart = 850;
+    //     int xend = 1330;
+    //     int ystart = 220;
+    //     int yend = 680;
 
-        
-    }
-
-    //determines whether the player is in the arena, returns true if that's the case
-    public static boolean isInArena(String objType, Ball ball) {
-        int xstart = 270;
-        int p1xend = 750;
-        int p2xstart = 850;
-        int xend = 1330;
-        int ystart = 220;
-        int yend = 680;
-
-        if (objType.equals("p1")) {
-            if (ball.getXPosition() < xstart || ball.getXPosition() > p1xend || ball.getYPosition() < ystart || ball.getYPosition() > yend) {
-                return false;
-            }
-            else
-                return true;
-        }
-        else if (objType.equals("p2")) {
-            if (ball.getXPosition() < p2xstart || ball.getXPosition() > xend || ball.getYPosition() < ystart || ball.getYPosition() > yend) {
-                return false;
-            }
-            else
-                return true;
-        }
-        else if (objType.equals("puck")) {
-            if (ball.getXPosition() < xstart || ball.getXPosition() > xend || ball.getYPosition() < ystart || ball.getYPosition() > yend) {
-                return false;
-            }
-            else
-                return true;
-        }
-        return false;
-    }
+    //     if (objType.equals("p1")) {
+    //         if (ball.getXPosition() < xstart || ball.getXPosition() > p1xend || ball.getYPosition() < ystart || ball.getYPosition() > yend) {
+    //             return false;
+    //         }
+    //         else
+    //             return true;
+    //     }
+    //     else if (objType.equals("p2")) {
+    //         if (ball.getXPosition() < p2xstart || ball.getXPosition() > xend || ball.getYPosition() < ystart || ball.getYPosition() > yend) {
+    //             return false;
+    //         }
+    //         else
+    //             return true;
+    //     }
+    //     else if (objType.equals("puck")) {
+    //         if (ball.getXPosition() < xstart || ball.getXPosition() > xend || ball.getYPosition() < ystart || ball.getYPosition() > yend) {
+    //             return false;
+    //         }
+    //         else
+    //             return true;
+    //     }
+    //     return false;
+    // }
 
     // movement of the pallets taking into consideration arena boundaries
     public static void malletMove(String pNum, Ball p, GameArena arena) {
@@ -63,8 +45,6 @@ public class Gameplay
         // movement of player 1
         if (pNum.equals("p1")) {
 
-
-            boolean inArena = isInArena("p1", p);
             // if ((arena.letterPressed('w') && arena.letterPressed('a')) && inArena) { //if w and a pressed at the same time
             //     p.move(-speed, -speed);
             // }
