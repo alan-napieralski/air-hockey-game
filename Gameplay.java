@@ -57,8 +57,9 @@ public class Gameplay
         return false;
     }
 
-    // movement of the pallets taking into consideration arena boundaries
-    public static void palletMove(String pNum, Ball p, GameArena arena) {
+    // movement of the mallets taking into consideration arena boundaries
+    public static boolean malletMove(String pNum, Ball p, GameArena arena) {
+        boolean move = false;
 
         // movement of player 1
         if (pNum.equals("p1")) {
@@ -87,6 +88,8 @@ public class Gameplay
             else if (arena.letterPressed('d') && p.getXPosition() < 750) { //if d pressed and right boundry not exceeded
                 p.move(6, 0);
             }
+
+            move = true;
         }
 
         // movement of player 2
@@ -116,12 +119,17 @@ public class Gameplay
             else if (arena.rightPressed() && p.getXPosition() < 1330) { //if d pressed and right boundry not exceeded
                 p.move(6, 0);
             }
+
+            move = true;
         }
         try{
             Thread.sleep(10);
         } catch(InterruptedException e) {
             e.printStackTrace();
         }
+
+        return move;
     }
+
 
 }

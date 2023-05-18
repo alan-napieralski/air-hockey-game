@@ -1,4 +1,4 @@
-import java.awt.event.*;
+ import java.awt.event.*;
 import javax.swing.Timer;
 import java.util.concurrent.TimeUnit;
 import java.lang.Math;
@@ -42,10 +42,10 @@ public class Main{
 
             //allows the movement of the pallets and constantly checks wether the boundary has been hit and restrains the movement if yes
             if (insideArenaP1) {
-                Gameplay.palletMove("p1", p1, arena);
+                Gameplay.malletMove("p1", p1, arena);
             }
             if (insideArenaP2) {
-                Gameplay.palletMove("p2", p2, arena);
+                Gameplay.malletMove("p2", p2, arena);
             }
 
             p1xSpeed = p1.getXPosition() - p1xPos;
