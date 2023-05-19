@@ -1,8 +1,10 @@
 import java.awt.event.*;
 import java.security.spec.ECGenParameterSpec;
+import java.util.Random;
 
 public class GameLoop
 {
+
     // movement of the pallets taking into consideration arena boundaries
     public static void malletMove(String pNum, Ball p, GameArena arena) {
 
@@ -68,5 +70,8 @@ public class GameLoop
         else
             puck.setXPosition(800);
     }
+
+    // cheating codes
+
 
 }
