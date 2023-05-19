@@ -1,8 +1,6 @@
 import java.awt.event.*;
-import java.io.IOException;
-
-import javax.sound.sampled.LineUnavailableException;
-import javax.sound.sampled.UnsupportedAudioFileException;
+import java.io.*;
+import javax.sound.sampled.*;
 import javax.swing.Timer;
 import java.util.concurrent.TimeUnit;
 import java.lang.Math;
@@ -44,7 +42,7 @@ public class Main {
 
         // on-screen text
         Text topPanel = new Text("Welcome to my Air Hokey game", 30, 530, 50, "GREEN", 1);
-        Text botPanel = new Text("Press enter to start playing", 30, 530, 100, "GREEN", 1);
+        Text botPanel = new Text("Press Enter to start", 100, 240, 465, "GREEN", 1);
         Text scoreL = new Text("0", 80, 100, 470, "RED", 1);
         Text scoreR = new Text("0", 80, 1450, 470, "BLUE", 1);
         arena.addText(topPanel);
@@ -80,11 +78,38 @@ public class Main {
         // making the speed 98.9% of it's original value every time the loop comes round
         double friction = 0.999;
 
+        // flag
+        boolean gameStart = false;
 
+        
         while (true) {
             // changing text on the top of the screen
+            while (!gameStart) {
+                if (arena.enterPressed()) {
+                    gameStart = true;
+                    topPanel.setYPosition(100);
+                    topPanel.setXPosition(715);
+                    topPanel.setText("Game On!!!");
+                    // starting sound of the game
+                    try {
+                        File file = new File("drumroll.wav");
+                        AudioInputStream audioStream = AudioSystem.getAudioInputStream(file);
+                        Clip drumroll = AudioSystem.getClip();
+                        drumroll.open(audioStream);
+                        drumroll.start();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+                // Add a small delay to avoid excessive looping
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+
             botPanel.setText("");
-            topPanel.setYPosition(100);
 
             // end the game
             while (score1 == 1 || score2 == 1) {
@@ -99,17 +124,30 @@ public class Main {
                 // changing the position of the text on the top of the screen
                 topPanel.setXPosition(190);
                 topPanel.setYPosition(50);
+                botPanel.setYPosition(130);
                 if (score1 == 1)
                     topPanel.setText("Player 1 won the game by scoring 6 points over " + Integer.toString(score2) + " points of its opponent");
                 if (score2 == 1)
                     topPanel.setText("Player 2 won the game by scoring 6 points over " + Integer.toString(score1) + " points of its opponent");
 
-                botPanel.setText("Press enter to start a new game");
+                botPanel.setText("Press enter to start a new game!!!");
+                botPanel.setSize(30);
+                botPanel.setXPosition(535);
+                // enter to start another game
                 if (arena.enterPressed()) {
+                    topPanel.setXPosition(715);
+                    topPanel.setText("Game On!!!");
                     score1 = 0;
                     score2 = 0;
-
-                    break;
+                    try {
+                        File file = new File("drumroll.wav");
+                        AudioInputStream audioStream = AudioSystem.getAudioInputStream(file);
+                        Clip drumroll = AudioSystem.getClip();
+                        drumroll.open(audioStream);
+                        drumroll.start();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
                 }
             }
 
@@ -135,20 +173,43 @@ public class Main {
             if (puck.getYPosition() < 200) { // top cushion
                 y = -y;
                 puck.setYPosition(200);
+                // bounce sound
+                File file1 = new File("bounce.wav");
+                AudioInputStream audioStream1 = AudioSystem.getAudioInputStream(file1);
+                Clip bounce = AudioSystem.getClip();
+                bounce.open(audioStream1);
+                bounce.start();
             } 
             else if (puck.getYPosition() > 700) { // bottom, cushion, radius of puck =20
                 y = -y;
                 puck.setYPosition(700);
+                // bounce sound
+                File file1 = new File("bounce.wav");
+                AudioInputStream audioStream1 = AudioSystem.getAudioInputStream(file1);
+                Clip bounce = AudioSystem.getClip();
+                bounce.open(audioStream1);
+                bounce.start();
             }
             // left and right cushions bounce of the puck with the exception of the gates
             else if (puck.getYPosition() <= gateTop || puck.getYPosition() >= 590) {
                 if (puck.getXPosition() < 250) { // left cushion
                     x = -x;
                     puck.setXPosition(250);
+                    // bounce sound
+                    File file1 = new File("bounce.wav");
+                    AudioInputStream audioStream1 = AudioSystem.getAudioInputStream(file1);
+                    Clip bounce = AudioSystem.getClip();
+                    bounce.open(audioStream1);
+                    bounce.start();
                 }
                 else if (puck.getXPosition() > 1350) { // right cushion, radius of puck =20
                     x = -x;
-                    puck.setXPosition(1350);
+                    // bounce sound
+                    File file1 = new File("bounce.wav");
+                    AudioInputStream audioStream1 = AudioSystem.getAudioInputStream(file1);
+                    Clip bounce = AudioSystem.getClip();
+                    bounce.open(audioStream1);
+                    bounce.start();
                 }
             }
 
@@ -163,6 +224,13 @@ public class Main {
                 puck.move(x, y); // using slightly higher speed at the collsion to avoid repetition of the execution of this if statement
 
                 lastHit = 0;
+
+                // hit sound
+                File file4 = new File("hit.wav");
+                AudioInputStream audioStream4 = AudioSystem.getAudioInputStream(file4);
+                Clip hit = AudioSystem.getClip();
+                hit.open(audioStream4);
+                hit.start();
             }
 
             // action on collision with player2
@@ -176,6 +244,13 @@ public class Main {
                 puck.move(x, y); // using slightly higher speed at the collsion to avoid repetition of the execution of this if statement
 
                 lastHit = 1;
+
+                // hit sound
+                File file4 = new File("hit.wav");
+                AudioInputStream audioStream4 = AudioSystem.getAudioInputStream(file4);
+                Clip hit = AudioSystem.getClip();
+                hit.open(audioStream4);
+                hit.start();
             }
 
             // finally moving the puck with correct values
@@ -185,6 +260,13 @@ public class Main {
 
             // scoring system
             if ((puck.getYPosition() >= gateTop && puck.getYPosition() <= gateBot && puck.getXPosition() < 140)) {
+                // fanfare after each point
+                File file3 = new File("fanfare.wav");
+                AudioInputStream audioStream3 = AudioSystem.getAudioInputStream(file3);
+                Clip fanfare = AudioSystem.getClip();
+                fanfare.open(audioStream3);
+                fanfare.start();
+
                 // handling scores
                 score2++;
                 scoreR.setText(Integer.toString(score2));
@@ -213,6 +295,13 @@ public class Main {
 
             } 
             else if ((puck.getYPosition() >= gateTop && puck.getYPosition() <= gateBot && puck.getXPosition() >= 1410)) {
+                // fanfare after each point
+                File file3 = new File("fanfare.wav");
+                AudioInputStream audioStream3 = AudioSystem.getAudioInputStream(file3);
+                Clip fanfare = AudioSystem.getClip();
+                fanfare.open(audioStream3);
+                fanfare.start();
+                
                 // handling scores
                 score1++;
                 scoreL.setText(Integer.toString(score1));
@@ -242,10 +331,6 @@ public class Main {
             x = x * friction;
             y = y * friction;
             
-
-
-
-
         } // end of while
         
     }
