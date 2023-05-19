@@ -1,11 +1,16 @@
 import java.awt.event.*;
+import java.io.IOException;
+
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
 import javax.swing.Timer;
 import java.util.concurrent.TimeUnit;
 import java.lang.Math;
 
 public class Main {
     // private static boolean isKeyPressed = false;
-    public static void main(String[] args) {
+    public static void main(String[] args) throws UnsupportedAudioFileException, IOException, LineUnavailableException
+{ 
 
         //// Arena Design
 
@@ -38,10 +43,12 @@ public class Main {
         arena.addLine(gate2);
 
         // on-screen text
-        Text topPanel = new Text("Welcome to my Air Hokey game.", 30, 530, 100, "BLUE", 1);
+        Text topPanel = new Text("Welcome to my Air Hokey game", 30, 530, 50, "GREEN", 1);
+        Text botPanel = new Text("Press enter to start playing", 30, 530, 100, "GREEN", 1);
         Text scoreL = new Text("0", 80, 100, 470, "RED", 1);
         Text scoreR = new Text("0", 80, 1450, 470, "BLUE", 1);
         arena.addText(topPanel);
+        arena.addText(botPanel);
         arena.addText(scoreL);
         arena.addText(scoreR);
 
@@ -68,12 +75,43 @@ public class Main {
         double x = 0.0;
         double y = 0.0;
 
-        boolean flag = true;
+        int lastHit = 0; // determines the last player that hit the ball. p1 = 0, p2 = 1
 
         // making the speed 98.9% of it's original value every time the loop comes round
-        double friction = 0.999; 
+        double friction = 0.999;
 
-        while (flag) {
+
+        while (true) {
+            // changing text on the top of the screen
+            botPanel.setText("");
+            topPanel.setYPosition(100);
+
+            // end the game
+            while (score1 == 1 || score2 == 1) {
+                // reset
+                System.out.println("EXECUTE");
+                x = 0;
+                y = 0;
+                GameLoop.resetPosition(p1, p2, puck, "noone");
+                scoreL.setText("0");
+                scoreR.setText("0");
+                
+                // changing the position of the text on the top of the screen
+                topPanel.setXPosition(190);
+                topPanel.setYPosition(50);
+                if (score1 == 1)
+                    topPanel.setText("Player 1 won the game by scoring 6 points over " + Integer.toString(score2) + " points of its opponent");
+                if (score2 == 1)
+                    topPanel.setText("Player 2 won the game by scoring 6 points over " + Integer.toString(score1) + " points of its opponent");
+
+                botPanel.setText("Press enter to start a new game");
+                if (arena.enterPressed()) {
+                    score1 = 0;
+                    score2 = 0;
+
+                    break;
+                }
+            }
 
             // getting the position of p1
             double p1yPos = p1.getYPosition();
@@ -102,17 +140,17 @@ public class Main {
                 y = -y;
                 puck.setYPosition(700);
             }
-            else if (puck.getYPosition() >= gateTop || puck.getYPosition() >= gateBot) {
+            // left and right cushions bounce of the puck with the exception of the gates
+            else if (puck.getYPosition() <= gateTop || puck.getYPosition() >= 590) {
                 if (puck.getXPosition() < 250) { // left cushion
                     x = -x;
                     puck.setXPosition(250);
+                }
+                else if (puck.getXPosition() > 1350) { // right cushion, radius of puck =20
+                    x = -x;
+                    puck.setXPosition(1350);
+                }
             }
-
-            } else if (puck.getXPosition() > 1350) { // right cushion, radius of puck =20
-                x = -x;
-                puck.setXPosition(1350);
-            }
-
 
             // action on collision with player1
             if (p1.collides(puck)) {
@@ -123,6 +161,8 @@ public class Main {
 
                 // moving puck in the correct direciton
                 puck.move(x, y); // using slightly higher speed at the collsion to avoid repetition of the execution of this if statement
+
+                lastHit = 0;
             }
 
             // action on collision with player2
@@ -134,44 +174,77 @@ public class Main {
 
                 // moving puck in the correct direciton
                 puck.move(x, y); // using slightly higher speed at the collsion to avoid repetition of the execution of this if statement
+
+                lastHit = 1;
             }
 
             // finally moving the puck with correct values
             puck.move(x, y);
 
+
+
             // scoring system
-            if ((puck.getYPosition() >= gateTop && puck.getYPosition() <= gateBot && puck.getXPosition() < 250)) {
-                score1++;
-                scoreL.setText(Integer.toString(score1));
-                // resetting the speed of the puck
-                x = 0.0;
-                y = 0.0;
-
-                for (int i=0; i<50; i++) {
-                    arena.pause();
-                }
-
-                GameLoop.resetPosition(p1, p2, puck, "p2");
-
-            } else if ((puck.getYPosition() >= gateTop && puck.getYPosition() <= gateBot && puck.getXPosition() >= 1500)) {
+            if ((puck.getYPosition() >= gateTop && puck.getYPosition() <= gateBot && puck.getXPosition() < 140)) {
+                // handling scores
                 score2++;
                 scoreR.setText(Integer.toString(score2));
+
+                // top panel text
+
+                if (lastHit == 0) {
+                    topPanel.setXPosition(200);
+                    topPanel.setText("Player 1 let the ball in to his gate");
+                }
+                else {
+                    topPanel.setXPosition(900);
+                    topPanel.setText("Player 2 has scored 1 point!!!");
+                }
                 // resetting the speed of the puck
                 x = 0.0;
                 y = 0.0;
 
-                for (int i=0; i<30; i++) {
+                for (int i=0; i<80; i++) {
                     arena.pause();
                 }
+                topPanel.setText("Game On!!!");
 
+                // reset the position of the ball in player2's favour
+                GameLoop.resetPosition(p1, p2, puck, "p2");
+
+            } 
+            else if ((puck.getYPosition() >= gateTop && puck.getYPosition() <= gateBot && puck.getXPosition() >= 1410)) {
+                // handling scores
+                score1++;
+                scoreL.setText(Integer.toString(score1));
+                // top panel text
+                if (lastHit == 1) {
+                    topPanel.setXPosition(850);
+                    topPanel.setText("Player 2 let the ball in to his gate");
+                }
+                else {
+                    topPanel.setXPosition(200);
+                    topPanel.setText("Player 1 has scored 1 point!!!");
+                }
+                // resetting the speed of the puck
+                x = 0.0;
+                y = 0.0;
+
+                for (int i=0; i<80; i++) {
+                    arena.pause();
+                }
+                topPanel.setXPosition(715);
+                topPanel.setText("Game On!!!");
+
+                // reset the position of the ball in player1's favour
                 GameLoop.resetPosition(p1, p2, puck, "p1");
             }
-            if (score1 == 6 || score2 == 6)
-                break;
-
-
+            // adding friction
             x = x * friction;
             y = y * friction;
+            
+
+
+
 
         } // end of while
         
