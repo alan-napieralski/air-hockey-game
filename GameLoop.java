@@ -53,14 +53,20 @@ public class GameLoop
         p1.setYPosition(450);
         p2.setXPosition(1200);
         p2.setYPosition(450);
+        puck.setYPosition(450);
 
         // reset position of the puck
         puck.setYPosition(450);
 
         // position relative to who won
-        if (winner.equals("p1")) // change to p2!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        if (winner.equals("p2"))
             puck.setXPosition(730);
-        else {puck.setXPosition(870);}
+
+        else if (winner.equals("p1")) {
+            puck.setXPosition(870);
+        }
+        else
+            puck.setXPosition(800);
     }
 
 }
