@@ -6,386 +6,417 @@ import java.util.concurrent.TimeUnit;
 import java.lang.Math;
 
 public class Main {
-    // private static boolean isKeyPressed = false;
-    public static void main(String[] args) throws UnsupportedAudioFileException, IOException, LineUnavailableException
-{ 
-
-        //// Arena Design
-
-        // create the arena
-        GameArena arena = new GameArena(1600, 800); 
-        //creating the arena with borders
+    // Game constants
+    private static final int ARENA_WIDTH = 1600;
+    private static final int ARENA_HEIGHT = 800;
+    private static final int WINNING_SCORE = 6;
+    private static final double FRICTION = 0.998;
+    private static final int MALLET_SPEED = 12;
+    private static final double MIN_SPEED = 0.1;
+    private static final double MAX_SPEED = 15.0;
+    
+    // Boundary constants
+    private static final double LEFT_WALL = 250;
+    private static final double RIGHT_WALL = 1350;
+    private static final double TOP_WALL = 200;
+    private static final double BOTTOM_WALL = 700;
+    private static final double GATE_TOP = 310;
+    private static final double GATE_BOTTOM = 590;
+    private static final double LEFT_GOAL = 140;
+    private static final double RIGHT_GOAL = 1460;
+    
+    // Game state
+    private static GameArena arena;
+    private static Ball player1, player2, puck;
+    private static Text topPanel, scoreLeft, scoreRight;
+    private static int score1 = 0, score2 = 0;
+    private static double puckSpeedX = 0.0, puckSpeedY = 0.0;
+    private static int lastHit = 0; // 0 = player1, 1 = player2
+    private static boolean soundEnabled = true;
+    private static boolean gameStarted = false;
+    
+    public static void main(String[] args) throws UnsupportedAudioFileException, IOException, LineUnavailableException {
+        initializeGame();
+        gameLoop();
+    }
+    
+    private static void initializeGame() {
+        // Create arena
+        arena = new GameArena(ARENA_WIDTH, ARENA_HEIGHT);
+        
+        // Create arena elements
+        createArenaElements();
+        
+        // Create players and puck
+        player1 = new Ball(400, 450, 100, "RED", 1);
+        player2 = new Ball(1200, 450, 100, "BLUE", 1);
+        puck = new Ball(800, 450, 40, "BLACK", 1);
+        
+        arena.addBall(player1);
+        arena.addBall(player2);
+        arena.addBall(puck);
+        
+        // Create UI elements
+        createUIElements();
+    }
+    
+    private static void createArenaElements() {
+        // Arena borders and field
         Rectangle border = new Rectangle(200, 150, 1200, 600, "BLUE");
         Rectangle whiteArea = new Rectangle(220, 170, 1160, 560, "WHITE");
         Line middleLine = new Line(800, 170, 800, 730, 2, "BLUE");
-        Ball outline = new Ball(800, 450, 150, "BLUE");
-        Ball inside = new Ball(800, 450, 148, "WHITE");
+        Ball centerCircleOutline = new Ball(800, 450, 150, "BLUE");
+        Ball centerCircleInside = new Ball(800, 450, 148, "WHITE");
+        
         arena.addRectangle(border);
         arena.addRectangle(whiteArea);
         arena.addLine(middleLine);
-        arena.addBall(outline);
-        arena.addBall(inside);
-        // creating movable objects on the arena
-        Ball p1 = new Ball(400, 450, 100, "RED", 1);
-        Ball p2 = new Ball(1200, 450, 100, "BLUE", 1);
-        Ball puck = new Ball(800, 450, 40, "BLACK", 1);
-        arena.addBall(p1);
-        arena.addBall(p2);
-        arena.addBall(puck);
-
-        // goal gates
-        Line gate1 = new Line(225, 310, 225, 590, 10, "GREY");
-        Line gate2 = new Line(1375, 310, 1375, 590, 10, "GREY");
-        // creating two opposing gates
-        arena.addLine(gate1);
-        arena.addLine(gate2);
-
-        // on-screen text
-        Text topPanel = new Text("Welcome to my Air Hokey game", 30, 530, 50, "GREEN", 1);
-        Text botPanel = new Text("Press Enter to start", 100, 240, 465, "GREEN", 1);
-        Text scoreL = new Text("0", 80, 100, 470, "RED", 1);
-        Text scoreR = new Text("0", 80, 1450, 470, "BLUE", 1);
-        Text soundCtrl = new Text("Press 'o' to enable/disable sound effects", 20, 10, 780, "GREEN", 1);
-        arena.addText(topPanel);
-        arena.addText(botPanel);
-        arena.addText(scoreL);
-        arena.addText(scoreR);
-        arena.addText(soundCtrl);
-
-
-        //// Values
-
-        // player 1 speed
-        double p1xSpeed = 0.0;
-        double p1ySpeed = 0.0;
-
-        // player 2 speed
-        double p2xSpeed = 0.0;
-        double p2ySpeed = 0.0;
-
-        // score
-        int score1 = 0;
-        int score2 = 0;
-
-        // gate y positions to be used by the goal conditions
-        double gateTop = gate2.getYStart();
-        double gateBot = gate2.getYEnd();
-
-        // starting speed of the puck
-        double x = 0.0;
-        double y = 0.0;
-
-        int lastHit = 0; // determines the last player that hit the ball. p1 = 0, p2 = 1
-
-        // making the speed 98.9% of it's original value every time the loop comes round
-        double friction = 0.999;
-
-        // cheats on?
-        boolean cheats = false;
-
-        boolean soundOn = true;
-
-        // flag
-        boolean gameStart = false;
-
-        while (true) {
-            // sound on / sound off
-            if (arena.letterPressed('o')) {
-                if (soundOn) {
-                    soundOn = false;
-                    for (int i=0; i<10; i++) {
-                        arena.pause();
-                    }
-                }
-
-                else if (!soundOn) {
-                    soundOn = true;
-                    for (int i=0; i<10; i++) {
-                        arena.pause();
-                    }
-                }
-            }
-
-            System.out.println(soundOn);
-            // changing text on the top of the screen
-            while (!gameStart) {
-                if (arena.enterPressed()) {
-                    gameStart = true;
-                    topPanel.setYPosition(100);
-                    topPanel.setXPosition(715);
-                    topPanel.setText("Game On!!!");
-                    if (soundOn) {
-                        // starting sound of the game
-                        try {
-                            File file = new File("drumroll.wav");
-                            AudioInputStream audioStream = AudioSystem.getAudioInputStream(file);
-                            Clip drumroll = AudioSystem.getClip();
-                            drumroll.open(audioStream);
-                            drumroll.start();
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                    }
-
-                }
-                // Add a small delay to avoid excessive looping
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }
-
-            botPanel.setText("");
-
-            // end the game
-            while (score1 == 6 || score2 == 6) {
-                // reset
-                x = 0;
-                y = 0;
-                GameLoop.resetPosition(p1, p2, puck, "noone");
-                scoreL.setText("0");
-                scoreR.setText("0");
-                
-                // changing the position of the text on the top of the screen
-                topPanel.setXPosition(190);
-                topPanel.setYPosition(50);
-                botPanel.setYPosition(130);
-                if (score1 == 6)
-                    topPanel.setText("Player 1 won the game by scoring 6 points over " + Integer.toString(score2) + " points of its opponent");
-                if (score2 == 6)
-                    topPanel.setText("Player 2 won the game by scoring 6 points over " + Integer.toString(score1) + " points of its opponent");
-
-                botPanel.setText("Press enter to start a new game!!!");
-                botPanel.setSize(30);
-                botPanel.setXPosition(535);
-                // enter to start another game
-                if (arena.enterPressed()) {
-                    topPanel.setXPosition(715);
-                    topPanel.setText("Game On!!!");
-                    score1 = 0;
-                    score2 = 0;
-                    if (soundOn) {
-                        try {
-                            File file = new File("drumroll.wav");
-                            AudioInputStream audioStream = AudioSystem.getAudioInputStream(file);
-                            Clip drumroll = AudioSystem.getClip();
-                            drumroll.open(audioStream);
-                            drumroll.start();
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                    }
-                }
-            }
-
-            // getting the position of p1
-            double p1yPos = p1.getYPosition();
-            double p1xPos = p1.getXPosition();
-            // getting the position of p1
-            double p2yPos = p2.getYPosition();
-            double p2xPos = p2.getXPosition();
-            // allows the movement of the pallets and constantly checks whether the boundary
-            GameLoop.malletMove("p1", p1, arena);
-            GameLoop.malletMove("p2", p2, arena);
-            // getting the speed of player1 that will be applied to physics of deflection
-            p1xSpeed = p1.getXPosition() - p1xPos;
-            p1ySpeed = p1yPos - p1.getYPosition();
-            // getting the speed of player2
-            p2xSpeed = p2.getXPosition() - p2xPos;
-            p2ySpeed = p2yPos - p2.getYPosition();
-
-
-            //puck boundaries
-            if (puck.getYPosition() < 200) { // top cushion
-                y = -y;
-                puck.setYPosition(200);
-                // bounce sound
-                if (soundOn) {
-                    File file1 = new File("bounce.wav");
-                    AudioInputStream audioStream1 = AudioSystem.getAudioInputStream(file1);
-                    Clip bounce = AudioSystem.getClip();
-                    bounce.open(audioStream1);
-                    bounce.start();
-                }
-            } 
-            else if (puck.getYPosition() > 700) { // bottom, cushion, radius of puck =20
-                y = -y;
-                puck.setYPosition(700);
-                // bounce sound
-                if (soundOn) {
-                    File file1 = new File("bounce.wav");
-                    AudioInputStream audioStream1 = AudioSystem.getAudioInputStream(file1);
-                    Clip bounce = AudioSystem.getClip();
-                    bounce.open(audioStream1);
-                    bounce.start();
-                }
-            }
-            // left and right cushions bounce of the puck with the exception of the gates
-            else if (puck.getYPosition() <= gateTop || puck.getYPosition() >= 590) {
-                if (puck.getXPosition() < 250) { // left cushion
-                    x = -x;
-                    puck.setXPosition(250);
-                    // bounce sound
-                    if (soundOn) {
-                        File file1 = new File("bounce.wav");
-                        AudioInputStream audioStream1 = AudioSystem.getAudioInputStream(file1);
-                        Clip bounce = AudioSystem.getClip();
-                        bounce.open(audioStream1);
-                        bounce.start();
-                    }
-                }
-                else if (puck.getXPosition() > 1350) { // right cushion, radius of puck =20
-                    x = -x;
-                    // bounce sound
-                    if (soundOn) {
-                        File file1 = new File("bounce.wav");
-                        AudioInputStream audioStream1 = AudioSystem.getAudioInputStream(file1);
-                        Clip bounce = AudioSystem.getClip();
-                        bounce.open(audioStream1);
-                        bounce.start();
-                    }
-                }
-            }
-
-            // action on collision with player1
-            if (p1.collides(puck)) {
-                // calculating the speed after deflection
-                double[] list = p1.deflect(p1.getXPosition(), puck.getXPosition(), p1.getYPosition(), puck.getYPosition(), p1xSpeed, p1ySpeed, x, y); // input of the previously calculated speed of the puck
-                x = list[0];
-                y = list[1];
-
-                // moving puck in the correct direciton
-                puck.move(x, y); // using slightly higher speed at the collsion to avoid repetition of the execution of this if statement
-
-                lastHit = 0;
-
-                // hit sound
-                if (soundOn) {
-                    File file4 = new File("hit.wav");
-                    AudioInputStream audioStream4 = AudioSystem.getAudioInputStream(file4);
-                    Clip hit = AudioSystem.getClip();
-                    hit.open(audioStream4);
-                    hit.start();
-                }
-            }
-
-            // action on collision with player2
-            else if (p2.collides(puck)) {
-                // calculating the speed after deflection
-                double[] list = p2.deflect(p2.getXPosition(), puck.getXPosition(), p2.getYPosition(), puck.getYPosition(), p2xSpeed, p2ySpeed, x, y); // input of the previously calculated speed of the puck
-                x = list[0];
-                y = list[1];
-
-                // moving puck in the correct direciton
-                puck.move(x, y); // using slightly higher speed at the collsion to avoid repetition of the execution of this if statement
-
-                lastHit = 1;
-
-                // hit sound
-                if (soundOn) {
-                    File file4 = new File("hit.wav");
-                    AudioInputStream audioStream4 = AudioSystem.getAudioInputStream(file4);
-                    Clip hit = AudioSystem.getClip();
-                    hit.open(audioStream4);
-                    hit.start();
-                }
-            }
-
-            // finally moving the puck with correct values
-            puck.move(x, y);
-
-
-
-            // scoring system
-            if ((puck.getYPosition() >= gateTop && puck.getYPosition() <= gateBot && puck.getXPosition() < 140)) {
-                // fanfare after each point
-                if (soundOn) {
-                    File file3 = new File("fanfare.wav");
-                    AudioInputStream audioStream3 = AudioSystem.getAudioInputStream(file3);
-                    Clip fanfare = AudioSystem.getClip();
-                    fanfare.open(audioStream3);
-                    fanfare.start();
-                }
-
-                // handling scores
-                score2++;
-                scoreR.setText(Integer.toString(score2));
-
-                // top panel text
-
-                if (lastHit == 0) {
-                    topPanel.setXPosition(200);
-                    topPanel.setText("Player 1 let the ball in to his gate");
-                }
-                else {
-                    topPanel.setXPosition(900);
-                    topPanel.setText("Player 2 has scored 1 point!!!");
-                }
-                // resetting the speed of the puck
-                x = 0.0;
-                y = 0.0;
-
-                for (int i=0; i<80; i++) {
-                    arena.pause();
-                }
-                topPanel.setText("Game On!!!");
-
-                // reset the position of the ball in player2's favour
-                GameLoop.resetPosition(p1, p2, puck, "p2");
-
-            } 
-            else if ((puck.getYPosition() >= gateTop && puck.getYPosition() <= gateBot && puck.getXPosition() >= 1410)) {
-                // fanfare after each point
-                if (soundOn) {
-                    File file3 = new File("fanfare.wav");
-                    AudioInputStream audioStream3 = AudioSystem.getAudioInputStream(file3);
-                    Clip fanfare = AudioSystem.getClip();
-                    fanfare.open(audioStream3);
-                    fanfare.start();
-                }
-                
-                // handling scores
-                score1++;
-                scoreL.setText(Integer.toString(score1));
-                // top panel text
-                if (lastHit == 1) {
-                    topPanel.setXPosition(850);
-                    topPanel.setText("Player 2 let the ball in to his gate");
-                }
-                else {
-                    topPanel.setXPosition(200);
-                    topPanel.setText("Player 1 has scored 1 point!!!");
-                }
-                // resetting the speed of the puck
-                x = 0.0;
-                y = 0.0;
-
-                for (int i=0; i<80; i++) {
-                    arena.pause();
-                }
-                topPanel.setXPosition(715);
-                topPanel.setText("Game On!!!");
-
-                // reset the position of the ball in player1's favour
-                GameLoop.resetPosition(p1, p2, puck, "p1");
-            }
-            // adding friction
-            x = x * friction;
-            y = y * friction;
-
-
-            // cheating
-            if (arena.letterPressed('k')) {
-                cheats = true;
-            }
-            else if (arena.letterPressed('l')) {
-                cheats = false;
-            }
-            if (cheats = true) {
-                // spawning pucks
-            }
-        } // end of while
+        arena.addBall(centerCircleOutline);
+        arena.addBall(centerCircleInside);
         
+        // Goal gates
+        Line leftGate = new Line(225, GATE_TOP, 225, GATE_BOTTOM, 10, "GREY");
+        Line rightGate = new Line(1375, GATE_TOP, 1375, GATE_BOTTOM, 10, "GREY");
+        arena.addLine(leftGate);
+        arena.addLine(rightGate);
+    }
+    
+    private static void createUIElements() {
+        topPanel = new Text("Welcome to Air Hockey!", 30, 530, 50, "GREEN", 1);
+        Text startText = new Text("Press Enter to start", 25, 650, 100, "GREEN", 1);
+        scoreLeft = new Text("0", 80, 100, 470, "RED", 1);
+        scoreRight = new Text("0", 80, 1450, 470, "BLUE", 1);
+        Text controlsP1 = new Text("Player 1: WASD", 20, 50, 150, "RED", 1);
+        Text controlsP2 = new Text("Player 2: Arrow Keys", 20, 1300, 150, "BLUE", 1);
+        Text soundControl = new Text("Press 'O' to toggle sound", 18, 10, 780, "GREEN", 1);
+        
+        arena.addText(topPanel);
+        arena.addText(startText);
+        arena.addText(scoreLeft);
+        arena.addText(scoreRight);
+        arena.addText(controlsP1);
+        arena.addText(controlsP2);
+        arena.addText(soundControl);
+    }
+    
+    private static void gameLoop() throws UnsupportedAudioFileException, IOException, LineUnavailableException {
+        while (true) {
+            handleInput();
+            
+            if (!gameStarted) {
+                waitForGameStart();
+                continue;
+            }
+            
+            if (isGameOver()) {
+                handleGameOver();
+                continue;
+            }
+            
+            updateGame();
+            arena.pause();
+        }
+    }
+    
+    private static void handleInput() {
+        // Sound toggle with debounce
+        if (arena.letterPressed('o')) {
+            soundEnabled = !soundEnabled;
+            // Simple debounce
+            for (int i = 0; i < 20; i++) {
+                arena.pause();
+            }
+        }
+        
+        // Player movement
+        updatePlayerPositions();
+    }
+    
+    private static void waitForGameStart() {
+        if (arena.enterPressed()) {
+            gameStarted = true;
+            topPanel.setText("Game On!");
+            topPanel.setXPosition(750);
+            topPanel.setYPosition(100);
+            playSound("drumroll.wav");
+        }
+        
+        try {
+            Thread.sleep(50);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    private static boolean isGameOver() {
+        return score1 >= WINNING_SCORE || score2 >= WINNING_SCORE;
+    }
+    
+    private static void handleGameOver() {
+        // Stop puck
+        puckSpeedX = 0;
+        puckSpeedY = 0;
+        
+        // Reset positions
+        resetPositions("center");
+        
+        // Update UI
+        String winner = score1 >= WINNING_SCORE ? "Player 1" : "Player 2";
+        String loserScore = score1 >= WINNING_SCORE ? Integer.toString(score2) : Integer.toString(score1);
+        
+        topPanel.setText(winner + " wins " + WINNING_SCORE + " - " + loserScore + "!");
+        topPanel.setXPosition(600);
+        topPanel.setYPosition(50);
+        
+        // Wait for restart
+        if (arena.enterPressed()) {
+            resetGame();
+        }
+    }
+    
+    private static void resetGame() {
+        score1 = 0;
+        score2 = 0;
+        scoreLeft.setText("0");
+        scoreRight.setText("0");
+        topPanel.setText("Game On!");
+        topPanel.setXPosition(750);
+        topPanel.setYPosition(100);
+        playSound("drumroll.wav");
+    }
+    
+    private static void updateGame() throws UnsupportedAudioFileException, IOException, LineUnavailableException {
+        // Handle collisions
+        handlePlayerCollisions();
+        
+        // Update puck position
+        updatePuckPosition();
+        
+        // Handle boundary collisions
+        handleBoundaryCollisions();
+        
+        // Check for goals
+        checkForGoals();
+        
+        // Apply friction
+        applyFriction();
+    }
+    
+    private static void updatePlayerPositions() {
+        // Store previous positions for velocity calculation
+        double p1PrevX = player1.getXPosition();
+        double p1PrevY = player1.getYPosition();
+        double p2PrevX = player2.getXPosition();
+        double p2PrevY = player2.getYPosition();
+        
+        // Player 1 movement (WASD)
+        if (arena.letterPressed('w') && player1.getYPosition() > 220) {
+            player1.move(0, -MALLET_SPEED);
+        }
+        if (arena.letterPressed('s') && player1.getYPosition() < 680) {
+            player1.move(0, MALLET_SPEED);
+        }
+        if (arena.letterPressed('a') && player1.getXPosition() > 270) {
+            player1.move(-MALLET_SPEED, 0);
+        }
+        if (arena.letterPressed('d') && player1.getXPosition() < 750) {
+            player1.move(MALLET_SPEED, 0);
+        }
+        
+        // Player 2 movement (Arrow keys)
+        if (arena.upPressed() && player2.getYPosition() > 220) {
+            player2.move(0, -MALLET_SPEED);
+        }
+        if (arena.downPressed() && player2.getYPosition() < 680) {
+            player2.move(0, MALLET_SPEED);
+        }
+        if (arena.leftPressed() && player2.getXPosition() > 850) {
+            player2.move(-MALLET_SPEED, 0);
+        }
+        if (arena.rightPressed() && player2.getXPosition() < 1330) {
+            player2.move(MALLET_SPEED, 0);
+        }
+    }
+    
+    private static void handlePlayerCollisions() {
+        if (player1.collides(puck)) {
+            handleCollision(player1, 0);
+            lastHit = 0;
+            playSound("hit.wav");
+        } else if (player2.collides(puck)) {
+            handleCollision(player2, 1);
+            lastHit = 1;
+            playSound("hit.wav");
+        }
+    }
+    
+    private static void handleCollision(Ball player, int playerNum) {
+        // Calculate collision response
+        double dx = puck.getXPosition() - player.getXPosition();
+        double dy = puck.getYPosition() - player.getYPosition();
+        double distance = Math.sqrt(dx * dx + dy * dy);
+        
+        if (distance == 0) return; // Prevent division by zero
+        
+        // Normalize collision vector
+        dx /= distance;
+        dy /= distance;
+        
+        // Separate overlapping objects
+        double overlap = (player.getSize() + puck.getSize()) / 2 - distance;
+        if (overlap > 0) {
+            puck.setXPosition(puck.getXPosition() + dx * overlap);
+            puck.setYPosition(puck.getYPosition() + dy * overlap);
+        }
+        
+        // Calculate relative velocity
+        double relativeVelX = puckSpeedX;
+        double relativeVelY = puckSpeedY;
+        
+        // Calculate collision impulse
+        double velocityAlongNormal = relativeVelX * dx + relativeVelY * dy;
+        
+        if (velocityAlongNormal > 0) return; // Objects separating
+        
+        // Apply collision response
+        double restitution = 0.8; // Bounce factor
+        double impulse = -(1 + restitution) * velocityAlongNormal;
+        
+        puckSpeedX += impulse * dx + dx * 3; // Add some extra push
+        puckSpeedY += impulse * dy + dy * 3;
+        
+        // Limit maximum speed
+        double speed = Math.sqrt(puckSpeedX * puckSpeedX + puckSpeedY * puckSpeedY);
+        if (speed > MAX_SPEED) {
+            puckSpeedX = (puckSpeedX / speed) * MAX_SPEED;
+            puckSpeedY = (puckSpeedY / speed) * MAX_SPEED;
+        }
+    }
+    
+    private static void updatePuckPosition() {
+        puck.move(puckSpeedX, puckSpeedY);
+    }
+    
+    private static void handleBoundaryCollisions() {
+        double puckX = puck.getXPosition();
+        double puckY = puck.getYPosition();
+        boolean bounced = false;
+        
+        // Top and bottom walls
+        if (puckY <= TOP_WALL) {
+            puckSpeedY = Math.abs(puckSpeedY);
+            puck.setYPosition(TOP_WALL);
+            bounced = true;
+        } else if (puckY >= BOTTOM_WALL) {
+            puckSpeedY = -Math.abs(puckSpeedY);
+            puck.setYPosition(BOTTOM_WALL);
+            bounced = true;
+        }
+        
+        // Left and right walls (excluding goal areas)
+        if ((puckY < GATE_TOP || puckY > GATE_BOTTOM)) {
+            if (puckX <= LEFT_WALL) {
+                puckSpeedX = Math.abs(puckSpeedX);
+                puck.setXPosition(LEFT_WALL);
+                bounced = true;
+            } else if (puckX >= RIGHT_WALL) {
+                puckSpeedX = -Math.abs(puckSpeedX);
+                puck.setXPosition(RIGHT_WALL);
+                bounced = true;
+            }
+        }
+        
+        if (bounced) {
+            playSound("bounce.wav");
+        }
+    }
+    
+    private static void checkForGoals() {
+        double puckX = puck.getXPosition();
+        double puckY = puck.getYPosition();
+        
+        // Check for goals
+        if (puckY >= GATE_TOP && puckY <= GATE_BOTTOM) {
+            if (puckX <= LEFT_GOAL) {
+                handleGoal(2); // Player 2 scores
+            } else if (puckX >= RIGHT_GOAL) {
+                handleGoal(1); // Player 1 scores
+            }
+        }
+    }
+    
+    private static void handleGoal(int scoringPlayer) {
+        playSound("fanfare.wav");
+        
+        if (scoringPlayer == 1) {
+            score1++;
+            scoreLeft.setText(Integer.toString(score1));
+            topPanel.setText("Player 1 scores!");
+        } else {
+            score2++;
+            scoreRight.setText(Integer.toString(score2));
+            topPanel.setText("Player 2 scores!");
+        }
+        
+        topPanel.setXPosition(700);
+        
+        // Stop puck
+        puckSpeedX = 0;
+        puckSpeedY = 0;
+        
+        // Pause for celebration
+        for (int i = 0; i < 100; i++) {
+            arena.pause();
+        }
+        
+        // Reset positions
+        String winner = scoringPlayer == 1 ? "p1" : "p2";
+        resetPositions(winner);
+        
+        topPanel.setText("Game On!");
+        topPanel.setXPosition(750);
+    }
+    
+    private static void resetPositions(String winner) {
+        // Reset player positions
+        player1.setXPosition(400);
+        player1.setYPosition(450);
+        player2.setXPosition(1200);
+        player2.setYPosition(450);
+        
+        // Reset puck position based on who scored
+        puck.setYPosition(450);
+        if (winner.equals("p1")) {
+            puck.setXPosition(870); // Favor player 1
+        } else if (winner.equals("p2")) {
+            puck.setXPosition(730); // Favor player 2
+        } else {
+            puck.setXPosition(800); // Center
+        }
+    }
+    
+    private static void applyFriction() {
+        puckSpeedX *= FRICTION;
+        puckSpeedY *= FRICTION;
+        
+        // Stop very slow movement
+        if (Math.abs(puckSpeedX) < MIN_SPEED) puckSpeedX = 0;
+        if (Math.abs(puckSpeedY) < MIN_SPEED) puckSpeedY = 0;
+    }
+    
+    private static void playSound(String filename) {
+        if (!soundEnabled) return;
+        
+        try {
+            File file = new File(filename);
+            if (file.exists()) {
+                AudioInputStream audioStream = AudioSystem.getAudioInputStream(file);
+                Clip clip = AudioSystem.getClip();
+                clip.open(audioStream);
+                clip.start();
+            }
+        } catch (Exception e) {
+            // Silently fail if sound file not found
+        }
     }
 }
