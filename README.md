@@ -1,22 +1,42 @@
-# Project2
-## Introduction
-Hello, this is a Air Hokey game for 2 players that I have created as a part of my summer term project. 
-The game is simple but uses advanced algorithms and physics so that it can be as realistic as possible. My goal was to create a simple game for two players that imitates the real air hokey.
+# 🏒 Air Hockey Game  
 
-## How does the game work?
+A **2-player Air Hockey game** built as part of my **summer term project** 🎓.  
+It features **realistic physics**, **smooth controls**, and **competitive gameplay** to simulate a real air hockey match.
 
-In the game we have two mallets (each being controlled by a player) and a puck. The mallets are controlled by user input and the puck is being moved on collision with the mallets. 
-The puck will be bouncing of the cushions of the arena until it goes into one of the gates. If it goes into the gate on the side of player1, player2 scores a point and the game continues until one of the players reaches 6 points. 
+---
 
-After each point the position of the puck and mallets will reset, but the puck will be on the side of the player that have lost the last round (to add a balance to the gameplay).
+## 🚀 Features  
 
-The game will continue until 6 points have been reached on either of the sides but next game can be started after clicking enter. (follow the instructions on screen)
+✅ **Two-player gameplay** – play locally with a friend  
+✅ **Realistic physics** – the puck bounces naturally off mallets and walls  
+✅ **Scoring system** – first to **6 points** wins  
+✅ **Balanced mechanics** – puck starts on the side of the player who lost the previous round  
+✅ **Sound effects toggle** – turn sound on/off anytime  
+✅ **Quick restart** – start a new game with a single key  
 
-## Controls
-Player1 moves using buttons 'w', 'a', 's', and 'd' moving in the corresponding direction
-Player2 has the same movement pattern using arrow keys
+---
 
-Enter is pressed to start a new game
+## 🕹️ How to Play  
 
-'o' can be pressed to switch the sound effects on or off 
+### **🎛️ Controls**  
 
+| Player | Move Up | Move Down | Move Left | Move Right |
+|--------|---------|-----------|-----------|------------|
+| **Player 1** | `W` | `S` | `A` | `D` |
+| **Player 2** | ⬆️ Arrow | ⬇️ Arrow | ⬅️ Arrow | ➡️ Arrow |
+
+### **⚙️ Other Controls**  
+- **Press `Enter`** → Start a new game  
+- **Press `O`** → Toggle sound effects  
+
+---
+
+## 📜 Gameplay Rules  
+
+- Two mallets, one puck, and two gates 🥅  
+- Puck bounces off cushions using **realistic physics**  
+- If the puck enters **Player 1's goal**, **Player 2** scores a point, and vice versa  
+- After every goal:
+  - Puck & mallets reset  
+  - Puck starts on the **loser's** side for balanced gameplay  
+- First to **6 points** wins 🎉  
