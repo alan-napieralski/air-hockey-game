@@ -26,21 +26,22 @@ A two-player air hockey game for one keyboard, written in **Java** with **Swing*
 Requires a JDK (tested with Java 21). Run from the repository root so the sound files are found:
 
 ```bash
-javac *.java
-java Main
+javac -d out src/airhockey/*.java src/airhockey/arena/*.java
+java -cp out airhockey.Main
 ```
 
 The window is 1600×800, so you need a screen at least that wide.
 
 ## Code overview
 
-| File | Role |
-|------|------|
-| `Main.java` | Sets up the table and runs the game loop, collisions and scoring |
-| `GameLoop.java` | Mallet movement and position resets |
-| `Ball.java` | Collision detection and deflection |
-| `GameArena.java` | Window, drawing and keyboard input |
-| `Line.java`, `Rectangle.java`, `Text.java` | Drawable shapes and text |
+```
+src/airhockey/
+  Main.java        sets up the table and runs the game loop, collisions and scoring
+  GameLoop.java    mallet movement and position resets
+  arena/           drawing and input: GameArena, Ball, Line, Rectangle, Text
+assets/sounds/     sound effects
+docs/              generated API documentation
+```
 
 `GameArena` is a drawing library by Joe Finney, used here to render the game.
 

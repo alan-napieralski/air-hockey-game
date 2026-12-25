@@ -1,3 +1,5 @@
+package airhockey.arena;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.*;

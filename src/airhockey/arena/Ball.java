@@ -1,3 +1,5 @@
+package airhockey.arena;
+
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;

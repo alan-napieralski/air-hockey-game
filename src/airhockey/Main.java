@@ -1,3 +1,7 @@
+package airhockey;
+
+import airhockey.arena.*;
+import airhockey.arena.Line;
 import java.awt.event.*;
 import java.io.*;
 import javax.sound.sampled.*;
@@ -117,7 +121,7 @@ public class Main {
                     if (soundOn) {
                         // starting sound of the game
                         try {
-                            File file = new File("drumroll.wav");
+                            File file = new File("assets/sounds/drumroll.wav");
                             AudioInputStream audioStream = AudioSystem.getAudioInputStream(file);
                             Clip drumroll = AudioSystem.getClip();
                             drumroll.open(audioStream);
@@ -167,7 +171,7 @@ public class Main {
                     score2 = 0;
                     if (soundOn) {
                         try {
-                            File file = new File("drumroll.wav");
+                            File file = new File("assets/sounds/drumroll.wav");
                             AudioInputStream audioStream = AudioSystem.getAudioInputStream(file);
                             Clip drumroll = AudioSystem.getClip();
                             drumroll.open(audioStream);
@@ -202,7 +206,7 @@ public class Main {
                 puck.setYPosition(200);
                 // bounce sound
                 if (soundOn) {
-                    File file1 = new File("bounce.wav");
+                    File file1 = new File("assets/sounds/bounce.wav");
                     AudioInputStream audioStream1 = AudioSystem.getAudioInputStream(file1);
                     Clip bounce = AudioSystem.getClip();
                     bounce.open(audioStream1);
@@ -214,7 +218,7 @@ public class Main {
                 puck.setYPosition(700);
                 // bounce sound
                 if (soundOn) {
-                    File file1 = new File("bounce.wav");
+                    File file1 = new File("assets/sounds/bounce.wav");
                     AudioInputStream audioStream1 = AudioSystem.getAudioInputStream(file1);
                     Clip bounce = AudioSystem.getClip();
                     bounce.open(audioStream1);
@@ -228,7 +232,7 @@ public class Main {
                     puck.setXPosition(250);
                     // bounce sound
                     if (soundOn) {
-                        File file1 = new File("bounce.wav");
+                        File file1 = new File("assets/sounds/bounce.wav");
                         AudioInputStream audioStream1 = AudioSystem.getAudioInputStream(file1);
                         Clip bounce = AudioSystem.getClip();
                         bounce.open(audioStream1);
@@ -239,7 +243,7 @@ public class Main {
                     x = -x;
                     // bounce sound
                     if (soundOn) {
-                        File file1 = new File("bounce.wav");
+                        File file1 = new File("assets/sounds/bounce.wav");
                         AudioInputStream audioStream1 = AudioSystem.getAudioInputStream(file1);
                         Clip bounce = AudioSystem.getClip();
                         bounce.open(audioStream1);
@@ -262,7 +266,7 @@ public class Main {
 
                 // hit sound
                 if (soundOn) {
-                    File file4 = new File("hit.wav");
+                    File file4 = new File("assets/sounds/hit.wav");
                     AudioInputStream audioStream4 = AudioSystem.getAudioInputStream(file4);
                     Clip hit = AudioSystem.getClip();
                     hit.open(audioStream4);
@@ -284,7 +288,7 @@ public class Main {
 
                 // hit sound
                 if (soundOn) {
-                    File file4 = new File("hit.wav");
+                    File file4 = new File("assets/sounds/hit.wav");
                     AudioInputStream audioStream4 = AudioSystem.getAudioInputStream(file4);
                     Clip hit = AudioSystem.getClip();
                     hit.open(audioStream4);
@@ -301,7 +305,7 @@ public class Main {
             if ((puck.getYPosition() >= gateTop && puck.getYPosition() <= gateBot && puck.getXPosition() < 140)) {
                 // fanfare after each point
                 if (soundOn) {
-                    File file3 = new File("fanfare.wav");
+                    File file3 = new File("assets/sounds/fanfare.wav");
                     AudioInputStream audioStream3 = AudioSystem.getAudioInputStream(file3);
                     Clip fanfare = AudioSystem.getClip();
                     fanfare.open(audioStream3);
@@ -338,7 +342,7 @@ public class Main {
             else if ((puck.getYPosition() >= gateTop && puck.getYPosition() <= gateBot && puck.getXPosition() >= 1410)) {
                 // fanfare after each point
                 if (soundOn) {
-                    File file3 = new File("fanfare.wav");
+                    File file3 = new File("assets/sounds/fanfare.wav");
                     AudioInputStream audioStream3 = AudioSystem.getAudioInputStream(file3);
                     Clip fanfare = AudioSystem.getClip();
                     fanfare.open(audioStream3);

@@ -1,3 +1,6 @@
+package airhockey;
+
+import airhockey.arena.*;
 import java.awt.event.*;
 import java.security.spec.ECGenParameterSpec;
 import java.util.Random;
