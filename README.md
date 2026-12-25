@@ -1,42 +1,49 @@
-# 🏒 Air Hockey Game  
+# Air Hockey Game
 
-A **2-player Air Hockey game** built as part of my **summer term project** 🎓.  
-It features **realistic physics**, **smooth controls**, and **competitive gameplay** to simulate a real air hockey match.
+A two-player air hockey game for one keyboard, written in **Java** with **Swing**. Built as a summer term project at university.
 
----
+## Features
 
-## 🚀 Features  
+- Local two-player matches, first to 6 points
+- Momentum-based deflection, so the speed and angle of a mallet affect the puck
+- Friction, wall bounces and goal detection
+- After a goal, the puck restarts on the side of the player who conceded
+- Sound effects for hits, bounces and goals, which can be switched off
 
-✅ **Two-player gameplay** – play locally with a friend  
-✅ **Realistic physics** – the puck bounces naturally off mallets and walls  
-✅ **Scoring system** – first to **6 points** wins  
-✅ **Balanced mechanics** – puck starts on the side of the player who lost the previous round  
-✅ **Sound effects toggle** – turn sound on/off anytime  
-✅ **Quick restart** – start a new game with a single key  
+## Controls
 
----
+| Action | Player 1 (red) | Player 2 (blue) |
+|--------|----------------|-----------------|
+| Move | `W` `A` `S` `D` | Arrow keys |
 
-## 🕹️ How to Play  
+| Key | Action |
+|-----|--------|
+| `Enter` | Start a game |
+| `O` | Toggle sound |
 
-### **🎛️ Controls**  
+## Running it
 
-| Player | Move Up | Move Down | Move Left | Move Right |
-|--------|---------|-----------|-----------|------------|
-| **Player 1** | `W` | `S` | `A` | `D` |
-| **Player 2** | ⬆️ Arrow | ⬇️ Arrow | ⬅️ Arrow | ➡️ Arrow |
+Requires a JDK (tested with Java 21). Run from the repository root so the sound files are found:
 
-### **⚙️ Other Controls**  
-- **Press `Enter`** → Start a new game  
-- **Press `O`** → Toggle sound effects  
+```bash
+javac *.java
+java Main
+```
 
----
+The window is 1600×800, so you need a screen at least that wide.
 
-## 📜 Gameplay Rules  
+## Code overview
 
-- Two mallets, one puck, and two gates 🥅  
-- Puck bounces off cushions using **realistic physics**  
-- If the puck enters **Player 1's goal**, **Player 2** scores a point, and vice versa  
-- After every goal:
-  - Puck & mallets reset  
-  - Puck starts on the **loser's** side for balanced gameplay  
-- First to **6 points** wins 🎉  
+| File | Role |
+|------|------|
+| `Main.java` | Sets up the table and runs the game loop, collisions and scoring |
+| `GameLoop.java` | Mallet movement and position resets |
+| `Ball.java` | Collision detection and deflection |
+| `GameArena.java` | Window, drawing and keyboard input |
+| `Line.java`, `Rectangle.java`, `Text.java` | Drawable shapes and text |
+
+`GameArena` is a drawing library by Joe Finney, used here to render the game.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
